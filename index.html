@@ -12,7 +12,7 @@
    PICTURE: la grille 1–31 décembre, trois pastilles par case
    COLOUR and TYPE: blanc/nuit, rouge #e6261f, bleu #0a5cff, ambre #ffb400 ; Figtree
    LAYOUT: classement en haut, calendrier, panneau du jour choisi */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f6);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#252b36);--card:light-dark(#f5f7fb,#161b24);--c0:#e6261f;--c1:#0a5cff;--c2:#ffb400}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f6);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#252b36);--card:light-dark(#f5f7fb,#161b24);--c0:#e6261f;--c1:#0a5cff;--c2:#ffb400;--c3:#9b51e0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -22,7 +22,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 .note{font-size:14px;color:var(--mut);margin:0 0 14px;text-align:center}
 .all{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 18px;margin-bottom:10px;font-weight:600}
 .allv{font-size:clamp(40px,9vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.podium{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
 .p{background:var(--card);border-radius:16px;padding:14px;border-top:6px solid var(--c)}
 .p input{width:100%;font:inherit;font-weight:600;font-size:16px;border:0;background:transparent;color:var(--ink);padding:4px 0;border-bottom:2px solid transparent;min-height:36px}
 .p input:focus{outline:none;border-bottom-color:var(--c)}
@@ -59,14 +59,14 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 .leg span{display:flex;align-items:center;gap:6px}
 .leg i{display:inline-block;width:18px;height:0;border-top:3px solid var(--c)}
 .leg i.dash{border-top-style:dashed}
-@media(max-width:600px){.podium{gap:6px}.p{padding:10px}.day{min-height:58px;padding:4px}.day .n{font-size:13px}.dot{font-size:11px;padding:2px 3px}.cal{gap:4px}}
+@media(max-width:600px){.podium{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.p{padding:10px}.day{min-height:58px;padding:4px}.day .n{font-size:13px}.dot{font-size:11px;padding:2px 3px}.cal{gap:4px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>DDD 2026</h1>
   <p class="note" id="status">Connexion…</p>
-  <div class="all"><span class="allv" id="all">0</span><span>au total pour nous 3</span></div>
+  <div class="all"><span class="allv" id="all">0</span><span>au total pour nous 4</span></div>
   <div class="podium" id="podium"></div>
   <div class="cal" id="cal"></div>
   <div class="panel" id="panel"></div>
@@ -78,10 +78,10 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 </div>
 <script>
 {
-const COLS=['var(--c0)','var(--c1)','var(--c2)'];
+const COLS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'];
 const DOW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
 const OFFSET=1; // 1er décembre 2026 = mardi
-let names=['Ariitai','Youen','Augustin'];
+let names=['Ariitai','Youen','Augustin','Corantin'];
 let counts={}; // "p-d" -> n
 let db=null,canWrite=true;
 const now=new Date();
@@ -96,42 +96,42 @@ function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK));if(o){coun
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({counts,names}))}catch(e){}}
 
 function renderPodium(){
-  const t=[0,1,2].map(total);
+  const t=[0,1,2,3].map(total);
   const order=[...t].sort((a,b)=>b-a);
   $('all').textContent=t[0]+t[1]+t[2];
-  $('podium').innerHTML=[0,1,2].map(p=>`<div class="p" style="--c:${COLS[p]}"><input data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="tot">${t[p]}</div><div class="rk">${t[p]===0&&order[0]===0?'—':(order.indexOf(t[p])+1)+(order.indexOf(t[p])===0?'er':'e')}</div></div>`).join('');
+  $('podium').innerHTML=[0,1,2,3].map(p=>`<div class="p" style="--c:${COLS[p]}"><input data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="tot">${t[p]}</div><div class="rk">${t[p]===0&&order[0]===0?'—':(order.indexOf(t[p])+1)+(order.indexOf(t[p])===0?'er':'e')}</div></div>`).join('');
 }
 function renderCal(){
   let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
   for(let i=0;i<OFFSET;i++)h+='<div></div>';
   for(let d=1;d<=31;d++){
-    const dots=[0,1,2].map(p=>get(p,d)?`<span class="dot" style="background:${COLS[p]}">${get(p,d)}</span>`:'').join('');
+    const dots=[0,1,2,3].map(p=>get(p,d)?`<span class="dot" style="background:${COLS[p]}">${get(p,d)}</span>`:'').join('');
     const st=status(d);
     h+=`<button type="button" class="day${st?' '+st:''}${d===todayD?' today':''}${d===sel?' sel':''}" data-d="${d}" aria-label="${d} décembre, objectif ${d}${st==='ok'?', atteint':st==='ko'?', pas atteint':st==='vide'?', personne':''}"><span class="n">${d}</span><span class="obj">${d<=10?'obj.':'Σ'} ${d}</span><span class="dots">${dots}</span></button>`;
   }
   $('cal').innerHTML=h;
 }
 // ok = les 3 ont atteint l'objectif ; ko = jour passé ou aujourd'hui non atteint ; '' = à venir
-// jours 1 à 10 : chacun doit atteindre d ; à partir du 11 : la somme des 3 doit atteindre d
+// jours 1 à 10 : chacun doit atteindre d ; à partir du 11 : la somme des 4 doit atteindre d
 const sum=d=>get(0,d)+get(1,d)+get(2,d);
-const reached=d=>d<=10?[0,1,2].every(p=>get(p,d)>=d):sum(d)>=d;
+const reached=d=>d<=10?[0,1,2,3].every(p=>get(p,d)>=d):sum(d)>=d;
 function status(d){
   // une case ne se colore qu'une fois le jour terminé
   const passed=todayD?d<todayD:(now>=new Date(2027,0,1));
   if(!passed)return '';
   if(reached(d))return 'ok';
-  return [0,1,2].some(p=>get(p,d)>0)?'ko':'vide';
+  return [0,1,2,3].some(p=>get(p,d)>0)?'ko':'vide';
 }
 function renderPanel(){
   const st=status(sel);
-  $('panel').innerHTML=`<h2>${sel} décembre</h2><p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${sel} à nous 3 (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+[0,1,2].map(p=>`<div class="row" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span>${esc(names[p])}<span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span><button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button><span class="v">${get(p,sel)}</span><button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button></div>`).join('');
+  $('panel').innerHTML=`<h2>${sel} décembre</h2><p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${sel} à nous 4 (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+[0,1,2,3].map(p=>`<div class="row" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span>${esc(names[p])}<span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span><button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button><span class="v">${get(p,sel)}</span><button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button></div>`).join('');
 }
 const GOAL='#00a05a';
 function drawChart(){
   const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   const ink=getComputedStyle(document.body).color;
   const L=34,R=10,T=10,B=26,w=W-L-R,h=H-T-B;
-  let last=todayD;for(let d=1;d<=31;d++)if([0,1,2].some(p=>get(p,d)))last=Math.max(last,d);
+  let last=todayD;for(let d=1;d<=31;d++)if([0,1,2,3].some(p=>get(p,d)))last=Math.max(last,d);
   const sums=[];for(let d=1;d<=31;d++)sums.push(get(0,d)+get(1,d)+get(2,d));
   const maxY=Math.max(31,...sums.slice(0,last));
   const x=d=>L+(d-1)/30*w, y=v=>T+h-v/maxY*h;
@@ -145,14 +145,14 @@ function drawChart(){
   const path=vals=>vals.slice(0,last).map((v,i)=>`${i?'L':'M'}${x(i+1).toFixed(1)},${y(v).toFixed(1)}`).join('');
   if(last){
     g+=`<path d="${path(sums)}" fill="none" stroke="${ink}" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>`;
-    [0,1,2].forEach(p=>{const v=[];for(let d=1;d<=31;d++)v.push(get(p,d));const c=['#e6261f','#0a5cff','#ffb400'][p];
+    [0,1,2,3].forEach(p=>{const v=[];for(let d=1;d<=31;d++)v.push(get(p,d));const c=['#e6261f','#0a5cff','#ffb400','#9b51e0'][p];
       g+=`<path d="${path(v)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`+v.slice(0,last).map((n,i)=>`<circle cx="${x(i+1)}" cy="${y(n)}" r="3" fill="${c}"/>`).join('')});
   }
   s.innerHTML=g;
 }
 const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
 function renderLeg(){
-  $('leg').innerHTML=[0,1,2].map(p=>`<span><i style="--c:${COLS[p]}"></i>${esc(names[p])}</span>`).join('')+`<span><i class="dash" style="--c:var(--ink);border-top-style:dotted"></i>Somme des 3</span><span><i class="dash" style="--c:${GOAL}"></i>Objectif (chacun jusqu'au 10, somme ensuite)</span>`;
+  $('leg').innerHTML=[0,1,2,3].map(p=>`<span><i style="--c:${COLS[p]}"></i>${esc(names[p])}</span>`).join('')+`<span><i class="dash" style="--c:var(--ink);border-top-style:dotted"></i>Somme des 4</span><span><i class="dash" style="--c:${GOAL}"></i>Objectif (chacun jusqu'au 10, somme ensuite)</span>`;
 }
 function render(){renderPodium();renderCal();renderPanel();renderLeg();drawChart()}
 
@@ -196,11 +196,11 @@ loadLocal();render();
   }catch(e){clearTimeout(timer);$('status').textContent='Impossible de charger Firebase — mode local.';db=null;return}
   counts={};render();
   fs.onSnapshot(fs.collection(db,'jours'),s=>{
-    const c={};s.forEach(doc=>{const v=doc.data()||{};const p=+v.p,d=+v.d,n=+v.n;if(p>=0&&p<3&&d>=1&&d<=31&&n>0)c[p+'-'+d]=Math.floor(n)});
+    const c={};s.forEach(doc=>{const v=doc.data()||{};const p=+v.p,d=+v.d,n=+v.n;if(p>=0&&p<4&&d>=1&&d<=31&&n>0)c[p+'-'+d]=Math.floor(n)});
     counts=c;clearTimeout(timer);$('status').textContent='Scores partagés en direct.';render();
   },()=>{clearTimeout(timer);$('status').textContent='Connexion aux scores perdue — recharge la page.'});
   fs.onSnapshot(fs.doc(db,'config','noms'),s=>{
-    if(s.exists()){const v=s.data().noms;if(Array.isArray(v)){const a=document.activeElement;names=[0,1,2].map(i=>String(v[i]||('Joueur '+(i+1))).slice(0,20));if(a&&a.matches('.p input')){renderPanel();renderLeg()}else render()}}
+    if(s.exists()){const v=s.data().noms;if(Array.isArray(v)){const a=document.activeElement;names=[0,1,2,3].map(i=>String(v[i]||names[i]||('Joueur '+(i+1))).slice(0,20));if(a&&a.matches('.p input')){renderPanel();renderLeg()}else render()}}
   },()=>{});
 })();
 }
