@@ -81,7 +81,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 const COLS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'];
 const DOW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
 const OFFSET=1; // 1er décembre 2026 = mardi
-let names=['Ariitai','Youen','Augustin','Corantin'];
+let names=['Ariitai','Youen','Augustin','Corentin'];
 let counts={}; // "p-d" -> n
 let db=null,canWrite=true;
 const now=new Date();
@@ -98,7 +98,7 @@ function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({counts,names}))
 function renderPodium(){
   const t=[0,1,2,3].map(total);
   const order=[...t].sort((a,b)=>b-a);
-  $('all').textContent=t[0]+t[1]+t[2];
+  $('all').textContent=t.reduce((a,b)=>a+b,0);
   $('podium').innerHTML=[0,1,2,3].map(p=>`<div class="p" style="--c:${COLS[p]}"><input data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="tot">${t[p]}</div><div class="rk">${t[p]===0&&order[0]===0?'—':(order.indexOf(t[p])+1)+(order.indexOf(t[p])===0?'er':'e')}</div></div>`).join('');
 }
 function renderCal(){
@@ -113,7 +113,7 @@ function renderCal(){
 }
 // ok = les 3 ont atteint l'objectif ; ko = jour passé ou aujourd'hui non atteint ; '' = à venir
 // jours 1 à 10 : chacun doit atteindre d ; à partir du 11 : la somme des 4 doit atteindre d
-const sum=d=>get(0,d)+get(1,d)+get(2,d);
+const sum=d=>[0,1,2,3].reduce((a,p)=>a+get(p,d),0);
 const reached=d=>d<=10?[0,1,2,3].every(p=>get(p,d)>=d):sum(d)>=d;
 function status(d){
   // une case ne se colore qu'une fois le jour terminé
@@ -132,7 +132,7 @@ function drawChart(){
   const ink=getComputedStyle(document.body).color;
   const L=34,R=10,T=10,B=26,w=W-L-R,h=H-T-B;
   let last=todayD;for(let d=1;d<=31;d++)if([0,1,2,3].some(p=>get(p,d)))last=Math.max(last,d);
-  const sums=[];for(let d=1;d<=31;d++)sums.push(get(0,d)+get(1,d)+get(2,d));
+  const sums=[];for(let d=1;d<=31;d++)sums.push(sum(d));
   const maxY=Math.max(31,...sums.slice(0,last));
   const x=d=>L+(d-1)/30*w, y=v=>T+h-v/maxY*h;
   const step=maxY>60?20:maxY>30?10:5;
