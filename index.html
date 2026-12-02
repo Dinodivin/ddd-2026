@@ -92,6 +92,9 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 .row{padding-inline:8px}.row.mine{background:light-dark(#f0f3f8,#1d2330);border-radius:12px}
 .row .ph{width:48px;flex:none}
 .p input.gold,.goldt{color:#d9a400;text-shadow:0 0 10px rgba(255,200,40,.45);font-weight:800}
+.day .n{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.demo{font-size:13px;line-height:1;font-weight:400}
+@media(max-width:600px){.demo{font-size:11px}}
 .p .wk{font-size:13px;font-weight:700;margin-top:2px}
 #succes .sw2{font-size:12px;font-weight:700;color:#00a05a;white-space:nowrap}#succes .sw2.neg{color:#e6261f}
 .p .bdg{font-size:12px;color:var(--mut);margin-top:2px}
@@ -159,13 +162,16 @@ function renderPodium(){
   $('all').textContent=t.reduce((a,b)=>a+b,0);
   $('podium').innerHTML=PL.map(p=>`<div class="p" style="--c:${COLS[p]}"><input class="${wkg(p)>=5000?'gold':''}" data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="totrow"><div class="tot">${t[p]}</div><div class="wkb">🍆 ${fmtW(wkg(p))}<small>wikikamagoon</small></div></div><div class="rk">${t[p]===0&&order[0]===0?'—':rankTxt(order.indexOf(t[p]))}</div></div>`).join('');
 }
+// succès liés à un jour précis
+const DAY_SUCCES=[{k:'premier',days:[1]},{k:'sansfaute',days:[10]},{k:'assidu',days:[5,6,7,8,9,10]},{k:'trois',days:[3]},{k:'cinquante',days:[10]},{k:'cent',days:[14]},{k:'deuxcents',days:[20]},{k:'hanoucca',days:[4,5,6,7,8,9,10,11,12]},{k:'noel',days:[25]},{k:'artifice',days:[31]}];
+const dayEmo=d=>{const e=DAY_SUCCES.filter(x=>x.days.includes(d)).map(x=>{const sc=SUCCES.find(y=>y.k===x.k);return sc?`<span class="demo" title="${sc.n}">${sc.e}</span>`:''}).join('');return e};
 function renderCal(){
   let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
   for(let i=0;i<OFFSET;i++)h+='<div></div>';
   for(let d=1;d<=31;d++){
     const dots=PL.map(p=>get(p,d)?`<span class="dot" style="background:${COLS[p]}">${get(p,d)}</span>`:'').join('');
     const st=status(d);
-    h+=`<button type="button" class="day${st?' '+st:''}${d===todayD?' today':''}${d===sel?' sel':''}" data-d="${d}" aria-label="${d} décembre, objectif ${goal(d)}${st==='ok'?', atteint':st==='ko'?', pas atteint':st==='vide'?', personne':''}"><span class="n">${d}</span><span class="obj">${d<=10?'obj.':'Σ'} ${goal(d)}</span><span class="dots">${dots}</span></button>`;
+    h+=`<button type="button" class="day${st?' '+st:''}${d===todayD?' today':''}${d===sel?' sel':''}" data-d="${d}" aria-label="${d} décembre, objectif ${goal(d)}${st==='ok'?', atteint':st==='ko'?', pas atteint':st==='vide'?', personne':''}"><span class="n">${d}${dayEmo(d)}</span><span class="obj">${d<=10?'obj.':'Σ'} ${goal(d)}</span><span class="dots">${dots}</span></button>`;
   }
   $('cal').innerHTML=h;
 }
