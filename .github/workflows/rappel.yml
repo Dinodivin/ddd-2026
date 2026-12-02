@@ -1,0 +1,73 @@
+name: Rappel 20h
+
+on:
+  schedule:
+    - cron: '0 19 * * *'   # 19:00 UTC = 20:00 à Paris en décembre
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Envoyer une notif de test à tout le monde'
+        type: boolean
+        default: true
+
+jobs:
+  rappel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer firebase-admin
+        run: npm install firebase-admin@12 --no-audit --no-fund
+      - name: Envoyer les rappels
+        env:
+          SA: ${{ secrets.FIREBASE_SA }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.test && '1' || '0' }}
+        run: |
+          cat > rappel.js <<'JS'
+          const admin = require('firebase-admin');
+          admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.SA)) });
+          const db = admin.firestore();
+          const SITE = 'https://dinodivin.github.io/ddd-2026/';
+          const NB = 6;
+          (async () => {
+            const [y, m, d] = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }).split('-').map(Number);
+            const force = process.env.FORCE === '1';
+            if (!force && (y !== 2026 || m !== 12)) { console.log('Hors période du défi'); return; }
+            const n = Array(NB).fill(0);
+            (await db.collection('jours').where('d', '==', d).get()).forEach(doc => {
+              const v = doc.data(); if (v.p >= 0 && v.p < NB) n[v.p] = v.n || 0;
+            });
+            const sum = n.reduce((a, b) => a + b, 0);
+            const txt = {};
+            if (d <= 10) {
+              n.forEach((v, p) => { if (v < d) txt[p] = `Il te manque ${d - v} pour l'objectif du jour (${d}). Pense à valider ta journée !`; });
+            } else if (sum < d) {
+              n.forEach((v, p) => { if (v === 0) txt[p] = `Objectif à nous ${NB} : ${sum}/${d}. Il manque ${d - sum}, pense à valider ta journée !`; });
+            }
+            console.log('Jour', d, 'scores', n.join(','), 'somme', sum);
+            const toks = await db.collection('tokens').get();
+            let ok = 0, ko = 0;
+            for (const doc of toks.docs) {
+              const v = doc.data();
+              const body = force ? 'Test : les rappels du DDD marchent ✓' : txt[v.p];
+              if (!body || !v.token) continue;
+              try {
+                await admin.messaging().send({
+                  token: v.token,
+                  webpush: {
+                    notification: { title: 'Le démon du goon t’attend 🧌', body, icon: SITE + 'icon.png' },
+                    fcmOptions: { link: SITE }
+                  }
+                });
+                ok++;
+              } catch (e) {
+                ko++;
+                console.log('Échec', doc.id, e.code || e.message);
+                if (e.code === 'messaging/registration-token-not-registered' || e.code === 'messaging/invalid-argument') await doc.ref.delete();
+              }
+            }
+            console.log(`Notifs envoyées : ${ok}, échecs : ${ko}`);
+          })().catch(e => { console.error(e); process.exit(1); });
+          JS
+          node rappel.js
