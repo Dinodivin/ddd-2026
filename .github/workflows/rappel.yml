@@ -41,15 +41,16 @@ jobs:
               const v = doc.data(); if (v.p >= 0 && v.p < NB) n[v.p] = v.n || 0;
             });
             const sum = n.reduce((a, b) => a + b, 0);
+            const goal = d <= 10 ? d : d <= 20 ? 2 * d : d;
             const txt = {};
             const matin = process.env.MATIN === '1';
             if (matin) {
               if (d <= 10) n.forEach((v, p) => { if (v < d) txt[p] = `Nouvelle journée : objectif ${d} chacun aujourd'hui. Bonne chance !`; });
-              else if (sum < d) n.forEach((v, p) => { if (v === 0) txt[p] = `Nouvelle journée : objectif ${d} à nous ${NB}. Bonne chance !`; });
+              else if (sum < goal) n.forEach((v, p) => { if (v === 0) txt[p] = `Nouvelle journée : objectif ${goal} à nous ${NB}. Bonne chance !`; });
             } else if (d <= 10) {
               n.forEach((v, p) => { if (v < d) txt[p] = `Il te manque ${d - v} pour l'objectif du jour (${d}). Pense à valider ta journée !`; });
-            } else if (sum < d) {
-              n.forEach((v, p) => { if (v === 0) txt[p] = `Objectif à nous ${NB} : ${sum}/${d}. Il manque ${d - sum}, pense à valider ta journée !`; });
+            } else if (sum < goal) {
+              n.forEach((v, p) => { if (v === 0) txt[p] = `Objectif à nous ${NB} : ${sum}/${goal}. Il manque ${goal - sum}, pense à valider ta journée !`; });
             }
             console.log('Jour', d, 'scores', n.join(','), 'somme', sum);
             const toks = await db.collection('tokens').get();
@@ -77,4 +78,3 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           JS
           node rappel.js
-
