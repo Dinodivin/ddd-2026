@@ -96,11 +96,13 @@ const LK='ddd-2026-local';
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK));if(o){counts=o.counts||{};names=o.names||names}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({counts,names}))}catch(e){}}
 
+const TITRES=['Destructeur de mondes','Mage noir','Démon de minuit','Dora Sexeploratrice','Moderate','Faplooser'];
+const rankTxt=i=>(i+1)+(i===0?'er':'e')+' · '+(TITRES[i]||'');
 function renderPodium(){
   const t=PL.map(total);
   const order=[...t].sort((a,b)=>b-a);
   $('all').textContent=t.reduce((a,b)=>a+b,0);
-  $('podium').innerHTML=PL.map(p=>`<div class="p" style="--c:${COLS[p]}"><input data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="tot">${t[p]}</div><div class="rk">${t[p]===0&&order[0]===0?'—':(order.indexOf(t[p])+1)+(order.indexOf(t[p])===0?'er':'e')}</div></div>`).join('');
+  $('podium').innerHTML=PL.map(p=>`<div class="p" style="--c:${COLS[p]}"><input data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="tot">${t[p]}</div><div class="rk">${t[p]===0&&order[0]===0?'—':rankTxt(order.indexOf(t[p]))}</div></div>`).join('');
 }
 function renderCal(){
   let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
