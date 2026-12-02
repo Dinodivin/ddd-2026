@@ -31,7 +31,7 @@ jobs:
           admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.SA)) });
           const db = admin.firestore();
           const SITE = 'https://dinodivin.github.io/ddd-2026/';
-          const NB = 6;
+          const NB = 7;
           (async () => {
             const [y, m, d] = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }).split('-').map(Number);
             const force = process.env.FORCE === '1';
