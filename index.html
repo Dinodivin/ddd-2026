@@ -65,6 +65,36 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 .leg span{display:flex;align-items:center;gap:6px}
 .leg i{display:inline-block;width:18px;height:0;border-top:3px solid var(--c)}
 .leg i.dash{border-top-style:dashed}
+#succes .me{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+#succes select{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.scount{margin:8px 0 12px;color:var(--mut);font-size:15px}
+.prog{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.progtop{display:flex;justify-content:space-between;font-size:15px;color:var(--mut);margin-bottom:10px}.progtop b{color:#00a05a}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:#2fd08a;border-radius:99px;transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.card .se{font-size:26px;line-height:1;width:32px;text-align:center;flex:none}
+.card .sb{flex:1}
+.card .sn{font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .ok{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:#2fd08a;color:#08130d;font-size:12px;font-weight:900}
+.card .sd{font-size:13px;color:var(--mut);margin-top:2px}
+.card .sw2{font-size:12px;color:var(--mut);margin-top:4px}.card .sw2.neg{color:#e6261f}
+.card.lock .se{filter:grayscale(1);opacity:.45}.card.lock .sn,.card.lock .sd,.card.lock .sw2{opacity:.5}
+.card .claim{margin-top:8px;font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.card .undo{margin-top:6px;font:inherit;font-size:12px;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+@media(max-width:600px){.sgrid{grid-template-columns:1fr}}
+.totrow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wkb{font-size:clamp(15px,3.4vw,20px);font-weight:800;line-height:1.1;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wkb small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.who1{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-weight:700}.who1 span{font-weight:400;font-size:13px;color:var(--mut)}
+.who1 select{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{padding-inline:8px}.row.mine{background:light-dark(#f0f3f8,#1d2330);border-radius:12px}
+.row .ph{width:48px;flex:none}
+.p input.gold,.goldt{color:#d9a400;text-shadow:0 0 10px rgba(255,200,40,.45);font-weight:800}
+.p .wk{font-size:13px;font-weight:700;margin-top:2px}
+#succes .sw2{font-size:12px;font-weight:700;color:#00a05a;white-space:nowrap}#succes .sw2.neg{color:#e6261f}
+.p .bdg{font-size:12px;color:var(--mut);margin-top:2px}
 #rappel .rr{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #rappel select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 #rappel button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
@@ -91,13 +121,22 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
     <div class="rr"><select id="moi" aria-label="Qui es-tu ?"></select><button type="button" id="ractive">Activer le rappel</button></div>
     <p id="rst"></p>
   </div>
+  <div class="panel" id="succes">
+    <h2>Succès</h2>
+    <div class="me">Tu es : <select id="moi2" aria-label="Qui es-tu ?"></select></div>
+    <div class="me">Voir les succès de : <select id="voir" aria-label="Voir les succès de"></select></div>
+    <p class="scount" id="scount"></p>
+    <div class="prog"><div class="progtop"><span>Progression</span><b id="spct">0%</b></div><div class="bar"><i id="sbar"></i></div></div>
+    <div class="sgrid" id="slist"></div>
+  </div>
 </div>
 <script>
 {
 const COLS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
 const DOW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
 const OFFSET=1; // 1er décembre 2026 = mardi
-let names=['Ariitai','Youen','Augustin','Corentin','Zakaria','Enzo'];
+const DEF_NAMES=['Ariitai','Youen','Augustin','Corentin','Zakaria','Enzo'];
+let names=[...DEF_NAMES];
 const PL=names.map((_,i)=>i);
 let counts={}; // "p-d" -> n
 let db=null,canWrite=true;
@@ -109,7 +148,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const get=(p,d)=>counts[p+'-'+d]||0;
 const total=p=>{let t=0;for(let d=1;d<=31;d++)t+=get(p,d);return t};
 const LK='ddd-2026-local';
-function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK));if(o){counts=o.counts||{};names=o.names||names}}catch(e){}}
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK));if(o){counts=o.counts||{};const n=Array.isArray(o.names)?o.names:[];names=DEF_NAMES.map((d,i)=>String(n[i]||d).slice(0,20))}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({counts,names}))}catch(e){}}
 
 const TITRES=['Destructeur de mondes','Mage noir','Démon de minuit','Dora Sexeploratrice','Moderate','Faplooser'];
@@ -118,7 +157,7 @@ function renderPodium(){
   const t=PL.map(total);
   const order=[...t].sort((a,b)=>b-a);
   $('all').textContent=t.reduce((a,b)=>a+b,0);
-  $('podium').innerHTML=PL.map(p=>`<div class="p" style="--c:${COLS[p]}"><input data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="tot">${t[p]}</div><div class="rk">${t[p]===0&&order[0]===0?'—':rankTxt(order.indexOf(t[p]))}</div></div>`).join('');
+  $('podium').innerHTML=PL.map(p=>`<div class="p" style="--c:${COLS[p]}"><input class="${wkg(p)>=5000?'gold':''}" data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="totrow"><div class="tot">${t[p]}</div><div class="wkb">🍆 ${fmtW(wkg(p))}<small>wikikamagoon</small></div></div><div class="rk">${t[p]===0&&order[0]===0?'—':rankTxt(order.indexOf(t[p]))}</div></div>`).join('');
 }
 function renderCal(){
   let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
@@ -141,9 +180,76 @@ function status(d){
   if(reached(d))return 'ok';
   return PL.some(p=>get(p,d)>0)?'ko':'vide';
 }
+const SUCCES=[
+  {k:'notif',w:50,e:'🔔',n:'Branché',c:'Avoir activé le rappel de 20 h sur son téléphone',m:true,auto:true},
+  {k:'premier',w:10,e:'🩸',n:'Premier sang',c:'Mettre son premier point',f:p=>total(p)>=1},
+  {k:'assidu',w:50,e:'📅',n:'Assidu',c:"Atteindre l'objectif 5 jours d'affilée (du 1 au 10)",f:p=>{let r=0;for(let d=1;d<=10;d++){if(get(p,d)>=d){if(++r>=5)return true}else r=0}return false}},
+  {k:'sansfaute',w:50,e:'✨',n:'Sans faute',c:"Atteindre l'objectif chaque jour du 1 au 10",f:p=>{for(let d=1;d<=10;d++)if(get(p,d)<d)return false;return true}},
+  {k:'gros',w:100,e:'💥',n:'Gros jour',c:'Faire au moins 10 en une seule journée',f:p=>{for(let d=1;d<=31;d++)if(get(p,d)>=10)return true;return false}},
+  {k:'carry',w:500,e:'🏋️',n:'Carry',c:"Être celui qui en a fait le plus dans une journée, à partir du 11 (égalité acceptée)",f:p=>{for(let d=11;d<=31;d++){const v=get(p,d);if(v>0&&PL.every(q=>get(q,d)<=v))return true}return false}},
+  {k:'cinquante',w:150,e:'🥉',n:'Demi-centurion',c:'Atteindre 50 au total',f:p=>total(p)>=50},
+  {k:'cent',w:500,e:'💯',n:'Centurion',c:'Atteindre 100 au total',f:p=>total(p)>=100},
+  {k:'deuxcents',w:1000,e:'👑',n:'Empereur',c:'Atteindre 200 au total',f:p=>total(p)>=200},
+  {k:'fantome',w:-5000,e:'👻',n:'Fantôme',c:"3 jours terminés d'affilée sans aucun point (le succès de la honte)",f:p=>{const last=todayD?todayD-1:(now>=new Date(2027,0,1)?31:0);let r=0;for(let d=1;d<=last;d++){if(!get(p,d)){if(++r>=3)return true}else r=0}return false}},
+  {k:'trois',w:50,e:'3️⃣',n:'Jamais deux sans trois',c:"Atteindre l'objectif du 3 décembre",f:p=>get(p,3)>=3},
+  {k:'hanoucca',w:75,e:'🕎',n:'Goy pro max',c:'Au moins 1 pendant Hanoucca (4 au 12 décembre)',f:p=>{for(let d=4;d<=12;d++)if(get(p,d))return true;return false}},
+  {k:'noel',w:200,e:'🎄',n:'Louée soit la verge',c:'Au moins 1 le jour de Noël',f:p=>get(p,25)>=1},
+  {k:'artifice',w:1000,e:'🎆',n:"Feu d'artifice",c:'Au moins 1 le soir du réveillon (31 décembre)',f:p=>get(p,31)>=1},
+  {k:'lucky',w:500,e:'🤠',n:'Lucky Luke',c:"Mettre le premier point d'une journée, plus vite que son ombre",f:p=>Object.values(premiers).includes(p)},
+  {k:'liaison',w:250,e:'🌊',n:'Liaison hydrodynamique',c:'En avoir enchaîné plusieurs (à déclarer)',m:true},
+  {k:'hoho',w:500,e:'🎅',n:'Ho ho homosexuel',c:'Avoir dépanné un des participants (à déclarer)',m:true},
+  {k:'skibidi',w:100,e:'🚽',n:'Skibidisexuel',c:"L'avoir fait aux chiottes (à déclarer)",m:true},
+  {k:'montagne',w:200,e:'🏔️',n:'Sommet atteint',c:"L'avoir fait à la montagne (à déclarer)",m:true},
+  {k:'tribunal',w:5000,e:'⚖️',n:'Outrage au tribunal',c:"L'avoir fait au tribunal (à déclarer)",m:true},
+  {k:'ecole',w:2000,e:'🏫',n:'Heure de colle',c:"L'avoir fait à l'école (à déclarer)",m:true},
+  {k:'sdb',w:100,e:'🛁',n:'Splash',c:"L'avoir fait dans la salle de bains (à déclarer)",m:true},
+  {k:'trone',w:300,e:'🧻',n:'Sur le trône',c:"L'avoir fait assis sur les toilettes (à déclarer)",m:true},
+  {k:'plage',w:650,e:'🏖️',n:'Coup de soleil',c:"L'avoir fait à la plage (à déclarer)",m:true},
+  {k:'transport',w:7500,e:'🚆',n:'Terminus',c:"L'avoir fait dans les transports (à déclarer)",m:true},
+  {k:'insolite',w:5000,e:'📍',n:'Explorateur',c:"L'avoir fait dans un lieu insolite (à déclarer)",m:true},
+  {k:'bourre',w:10000,e:'🍺',n:'Sous influence',c:"L'avoir fait bourré (à déclarer)",m:true},
+  {k:'transcendance',w:200,e:'🌌',n:'Transcendance',c:"L'avoir fait devant une vidéo transcendante (à déclarer)",m:true},
+  {k:'eau',w:1000,e:'🐟',n:'Poisson-pilote',c:"L'avoir fait dans l'eau : rivière, lac, mer ou bain (à déclarer)",m:true},
+  {k:'parents',w:10000,e:'🚨',n:'Pris la main dans le sac',c:"S'être fait surprendre par ses parents (à déclarer)",m:true},
+];
+let claims={}; // "p-k" -> true
+let premiers={}; // jour -> joueur qui a mis le 1er point
+const has=(p,x)=>x.m?!!claims[p+'-'+x.k]:x.f(p);
+const wkg=p=>SUCCES.reduce((a,x)=>a+(has(p,x)?x.w:0),0);
+const fmtW=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('fr-FR');
+const moi=()=>{try{const v=localStorage.getItem('ddd-moi');return v===null||v===''?null:+v}catch(e){return null}};
+let voir=null; // joueur affiché dans Succès (null = soi-même)
+function renderVoir(){
+  const me=moi(),v=voir===null?me:voir;
+  if(document.activeElement===$('voir'))return;
+  $('voir').innerHTML=(me===null&&v===null?'<option value="">Choisis…</option>':'')+PL.map(p=>`<option value="${p}"${p===v?' selected':''}>${esc(names[p])}${p===me?' (moi)':''}</option>`).join('');
+}
+function renderSucces(){
+  renderVoir();
+  const moiP=moi(),me=voir===null?moiP:voir,isMe=me!==null&&me===moiP,n=me===null?0:SUCCES.filter(x=>has(me,x)).length,pct=Math.round(n/SUCCES.length*100);
+  $('scount').textContent=me===null?'Choisis ton nom pour voir tes succès.':`${isMe?'':names[me]+' : '}${n} / ${SUCCES.length} débloqués · 🍆 ${fmtW(wkg(me))} wikikamagoon`;
+  $('spct').textContent=pct+'%';$('sbar').style.width=pct+'%';
+  $('slist').innerHTML=SUCCES.map(x=>{
+    const ok=me!==null&&has(me,x);
+    let act='';
+    if(isMe&&x.m&&!x.auto)act=ok?`<button type="button" class="undo" data-k="${x.k}">Annuler</button>`:`<button type="button" class="claim" data-k="${x.k}">Je l’ai fait</button>`;
+    return `<div class="card${ok?'':' lock'}"><span class="se" aria-hidden="true">${x.e}</span><div class="sb"><div class="sn">${x.n}${ok?'<span class="ok" aria-label="débloqué">✓</span>':''}</div><div class="sd">${x.c}</div><div class="sw2${x.w<0?' neg':''}">${x.w<0?'':'+'}${fmtW(x.w)} wikikamagoon</div>${act}</div></div>`;
+  }).join('');
+}
+async function toggleClaim(k){
+  const me=moi();if(me===null)return;
+  const key=me+'-'+k,on=!claims[key];
+  if(on)claims[key]=true;else delete claims[key];
+  render();
+  if(!db){return}
+  try{
+    if(on)await fs.setDoc(fs.doc(db,'succes',key),{p:me,k});
+    else await fs.deleteDoc(fs.doc(db,'succes',key));
+  }catch(e){$('status').textContent='Erreur d’enregistrement du succès.'}
+}
 function renderPanel(){
-  const st=status(sel);
-  $('panel').innerHTML=`<h2>${sel} décembre</h2><p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${sel} à nous 6 (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span>${esc(names[p])}<span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span><button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button><span class="v">${get(p,sel)}</span><button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button></div>`).join('');
+  const st=status(sel),me=moi();
+  $('panel').innerHTML=`<h2>${sel} décembre</h2>${me===null?'<div class="who1">Qui es-tu ? <select id="moi3" aria-label="Qui es-tu ?"></select><span>Choisis ton nom pour ajouter tes points.</span></div>':''}<p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${sel} à nous 6 (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row${p===me?' mine':''}" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span><span class="${wkg(p)>=5000?'goldt':''}">${esc(names[p])}</span><span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button>`:''}<span class="v">${get(p,sel)}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button>`:''}</div>`).join('');
 }
 const GOAL='#00a05a';
 function drawChart(){
@@ -173,7 +279,7 @@ const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
 function renderLeg(){
   $('leg').innerHTML=PL.map(p=>`<span><i style="--c:${COLS[p]}"></i>${esc(names[p])}</span>`).join('')+`<span><i class="dash" style="--c:var(--ink);border-top-style:dotted"></i>Somme des 6</span><span><i class="dash" style="--c:${GOAL}"></i>Objectif (chacun jusqu'au 10, somme ensuite)</span>`;
 }
-function render(){renderPodium();renderCal();renderPanel();renderLeg();drawChart();if(document.activeElement!==$('moi'))renderMoi()}
+function render(){renderPodium();renderCal();renderPanel();renderSucces();renderLeg();drawChart();renderMoi()}
 
 // ====== CONFIG FIREBASE : colle ici l'objet firebaseConfig de ton projet ======
 const firebaseConfig = {
@@ -193,7 +299,8 @@ let appInst=null;
 const RK='ddd-moi',DK='ddd-appareil';
 function renderMoi(){
   let cur=null;try{cur=localStorage.getItem(RK)}catch(e){}
-  $('moi').innerHTML='<option value="">Qui es-tu ?</option>'+PL.map(p=>`<option value="${p}"${String(p)===cur?' selected':''}>${esc(names[p])}</option>`).join('');
+  const opts='<option value="">Qui es-tu ?</option>'+PL.map(p=>`<option value="${p}"${String(p)===cur?' selected':''}>${esc(names[p])}</option>`).join('');
+  for(const id of ['moi','moi2','moi3'])if($(id)&&document.activeElement!==$(id))$(id).innerHTML=opts;
 }
 async function activerRappel(){
   const st=$('rst'),v=$('moi').value;
@@ -217,17 +324,24 @@ async function activerRappel(){
     let id=null;try{id=localStorage.getItem(DK)}catch(e){}
     if(!id){id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem(DK,id)}catch(e){}}
     await fs.setDoc(fs.doc(db,'tokens',id),{p,token,t:Date.now()});
+    try{await fs.setDoc(fs.doc(db,'succes',p+'-notif'),{p,k:'notif'})}catch(e){}
     st.textContent='Rappel activé pour '+names[p]+' ✓ Tu seras prévenu à 20 h si ta journée n’est pas validée.';
   }catch(e){st.textContent='Erreur : '+(e&&e.message?e.message:e)}
 }
 $('ractive').addEventListener('click',activerRappel);
+for(const id of ['moi','moi2'])$(id).addEventListener('change',e=>{try{localStorage.setItem(RK,e.target.value)}catch(_){}voir=null;render()});
+$('panel').addEventListener('change',e=>{if(e.target.id!=='moi3')return;try{localStorage.setItem(RK,e.target.value)}catch(_){}render()});
+$('voir').addEventListener('change',e=>{voir=e.target.value===''?null:+e.target.value;if(voir===moi())voir=null;renderSucces()});
+$('slist').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)toggleClaim(b.dataset.k)});
 let fs=null;
 async function addPoint(p,d,k){
   const key=p+'-'+d;
+  const premier=k>0&&sum(d)===0&&!(d in premiers);
   counts[key]=Math.max(0,get(p,d)+k);render();
   if(!db){saveLocal();return}
   try{await fs.setDoc(fs.doc(db,'jours',key),{p,d,n:fs.increment(k)},{merge:true})}
   catch(e){$('status').textContent='Erreur d’enregistrement — vérifie ta connexion.'}
+  if(premier){try{await fs.setDoc(fs.doc(db,'premiers',String(d)),{p,d})}catch(e){}}
 }
 let nameT;
 async function saveNames(){
@@ -236,7 +350,7 @@ async function saveNames(){
 }
 
 $('cal').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;sel=+b.dataset.d;renderCal();renderPanel()});
-$('panel').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const p=+b.dataset.p,k=+b.dataset.k;if(k<0&&!get(p,sel))return;addPoint(p,sel,k)});
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const p=+b.dataset.p,k=+b.dataset.k;if(p!==moi())return;if(k<0&&!get(p,sel))return;addPoint(p,sel,k)});
 $('podium').addEventListener('input',e=>{const i=e.target.closest('input');if(!i)return;names[+i.dataset.p]=i.value.slice(0,20)||('Joueur '+(+i.dataset.p+1));renderPanel();renderLeg();clearTimeout(nameT);nameT=setTimeout(saveNames,800)});
 
 loadLocal();render();
@@ -253,8 +367,16 @@ loadLocal();render();
     const c={};s.forEach(doc=>{const v=doc.data()||{};const p=+v.p,d=+v.d,n=+v.n;if(p>=0&&p<PL.length&&d>=1&&d<=31&&n>0)c[p+'-'+d]=Math.floor(n)});
     counts=c;clearTimeout(timer);$('status').textContent='Scores partagés en direct.';render();
   },()=>{clearTimeout(timer);$('status').textContent='Connexion aux scores perdue — recharge la page.'});
+  fs.onSnapshot(fs.collection(db,'premiers'),s=>{
+    const c={};s.forEach(doc=>{const v=doc.data()||{};const p=+v.p,d=+v.d;if(p>=0&&p<PL.length&&d>=1&&d<=31)c[d]=p});
+    premiers=c;render();
+  },()=>{});
+  fs.onSnapshot(fs.collection(db,'succes'),s=>{
+    const c={};s.forEach(doc=>{const v=doc.data()||{};const p=+v.p;if(p>=0&&p<PL.length&&SUCCES.some(x=>x.m&&x.k===v.k))c[p+'-'+v.k]=true});
+    claims=c;render();
+  },()=>{});
   fs.onSnapshot(fs.doc(db,'config','noms'),s=>{
-    if(s.exists()){const v=s.data().noms;if(Array.isArray(v)){const a=document.activeElement;names=PL.map(i=>String(v[i]||names[i]||('Joueur '+(i+1))).slice(0,20));if(a&&a.matches('.p input')){renderPanel();renderLeg()}else render()}}
+    if(s.exists()){const v=s.data().noms;if(Array.isArray(v)){const a=document.activeElement;names=PL.map(i=>String(v[i]||DEF_NAMES[i]).slice(0,20));if(a&&a.matches('.p input')){renderPanel();renderLeg()}else render()}}
   },()=>{});
 })();
 }
