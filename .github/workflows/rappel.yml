@@ -1,7 +1,8 @@
-name: Rappel 20h
+name: Rappels 7h et 20h
 
 on:
   schedule:
+    - cron: '0 6 * * *'    # 06:00 UTC = 7:00 à Paris en décembre
     - cron: '0 19 * * *'   # 19:00 UTC = 20:00 à Paris en décembre
   workflow_dispatch:
     inputs:
@@ -23,6 +24,7 @@ jobs:
         env:
           SA: ${{ secrets.FIREBASE_SA }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.test && '1' || '0' }}
+          MATIN: ${{ github.event.schedule == '0 6 * * *' && '1' || '0' }}
         run: |
           cat > rappel.js <<'JS'
           const admin = require('firebase-admin');
@@ -40,7 +42,11 @@ jobs:
             });
             const sum = n.reduce((a, b) => a + b, 0);
             const txt = {};
-            if (d <= 10) {
+            const matin = process.env.MATIN === '1';
+            if (matin) {
+              if (d <= 10) n.forEach((v, p) => { if (v < d) txt[p] = `Nouvelle journée : objectif ${d} chacun aujourd'hui. Bonne chance !`; });
+              else if (sum < d) n.forEach((v, p) => { if (v === 0) txt[p] = `Nouvelle journée : objectif ${d} à nous ${NB}. Bonne chance !`; });
+            } else if (d <= 10) {
               n.forEach((v, p) => { if (v < d) txt[p] = `Il te manque ${d - v} pour l'objectif du jour (${d}). Pense à valider ta journée !`; });
             } else if (sum < d) {
               n.forEach((v, p) => { if (v === 0) txt[p] = `Objectif à nous ${NB} : ${sum}/${d}. Il manque ${d - sum}, pense à valider ta journée !`; });
@@ -71,3 +77,4 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           JS
           node rappel.js
+          
