@@ -18,7 +18,7 @@
    PICTURE: la grille 1–31 décembre, trois pastilles par case
    COLOUR and TYPE: blanc/nuit, rouge #e6261f, bleu #0a5cff, ambre #ffb400 ; Figtree
    LAYOUT: classement en haut, calendrier, panneau du jour choisi */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f6);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#252b36);--card:light-dark(#f5f7fb,#161b24);--c0:#e6261f;--c1:#0a5cff;--c2:#ffb400;--c3:#9b51e0;--c4:#00b8a9;--c5:#ff4fa3;--c6:#a0623a}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f6);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#252b36);--card:light-dark(#f5f7fb,#161b24);--c0:#e6261f;--c1:#0a5cff;--c2:#ffb400;--c3:#9b51e0;--c4:#00b8a9;--c5:#ff4fa3;--c6:#a0623a;--c7:#8fb82a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -106,7 +106,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 <div class="wrap">
   <h1>DDD 2026</h1>
   <p class="note" id="status">Connexion…</p>
-  <div class="all"><span class="allv" id="all">0</span><span>au total pour nous <span id="nbj">7</span></span></div>
+  <div class="all"><span class="allv" id="all">0</span><span>au total pour nous <span id="nbj">8</span></span></div>
   <div class="podium" id="podium"></div>
   <div class="cal" id="cal"></div>
   <div class="panel" id="panel"></div>
@@ -132,10 +132,10 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 </div>
 <script>
 {
-const COLS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
+const COLS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)'];
 const DOW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
 const OFFSET=1; // 1er décembre 2026 = mardi
-const DEF_NAMES=['Ariitai','Youen','Augustin','Corentin','Zakaria','Enzo','Ange'];
+const DEF_NAMES=['Ariitai','Youen','Augustin','Corentin','Zakaria','Enzo','Ange','Téo'];
 let names=[...DEF_NAMES];
 const PL=names.map((_,i)=>i);
 let counts={}; // "p-d" -> n
@@ -270,7 +270,7 @@ function drawChart(){
   const path=vals=>vals.slice(0,last).map((v,i)=>`${i?'L':'M'}${x(i+1).toFixed(1)},${y(v).toFixed(1)}`).join('');
   if(last){
     g+=`<path d="${path(sums)}" fill="none" stroke="${ink}" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>`;
-    PL.forEach(p=>{const v=[];for(let d=1;d<=31;d++)v.push(get(p,d));const c=['#e6261f','#0a5cff','#ffb400','#9b51e0','#00b8a9','#ff4fa3','#a0623a'][p];
+    PL.forEach(p=>{const v=[];for(let d=1;d<=31;d++)v.push(get(p,d));const c=['#e6261f','#0a5cff','#ffb400','#9b51e0','#00b8a9','#ff4fa3','#a0623a','#8fb82a'][p];
       g+=`<path d="${path(v)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`+v.slice(0,last).map((n,i)=>`<circle cx="${x(i+1)}" cy="${y(n)}" r="3" fill="${c}"/>`).join('')});
   }
   s.innerHTML=g;
