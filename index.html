@@ -151,7 +151,7 @@ const LK='ddd-2026-local';
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK));if(o){counts=o.counts||{};const n=Array.isArray(o.names)?o.names:[];names=DEF_NAMES.map((d,i)=>String(n[i]||d).slice(0,20))}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({counts,names}))}catch(e){}}
 
-const TITRES=['Destructeur de mondes','Catastrophe du multivers','Mage noir','Démon de minuit','Dora Sexeploratrice','Moderate','Faplooser'];
+const TITRES=['Destructeur de mondes','Catastrophe du multivers','Apôtre de Kirk','Mage noir','Démon de minuit','Dora Sexeploratrice','Moderate','Faplooser'];
 const rankTxt=i=>(i+1)+(i===0?'er':'e')+(TITRES[i]?' · '+TITRES[i]:'');
 function renderPodium(){
   const t=PL.map(total);
@@ -165,14 +165,16 @@ function renderCal(){
   for(let d=1;d<=31;d++){
     const dots=PL.map(p=>get(p,d)?`<span class="dot" style="background:${COLS[p]}">${get(p,d)}</span>`:'').join('');
     const st=status(d);
-    h+=`<button type="button" class="day${st?' '+st:''}${d===todayD?' today':''}${d===sel?' sel':''}" data-d="${d}" aria-label="${d} décembre, objectif ${d}${st==='ok'?', atteint':st==='ko'?', pas atteint':st==='vide'?', personne':''}"><span class="n">${d}</span><span class="obj">${d<=10?'obj.':'Σ'} ${d}</span><span class="dots">${dots}</span></button>`;
+    h+=`<button type="button" class="day${st?' '+st:''}${d===todayD?' today':''}${d===sel?' sel':''}" data-d="${d}" aria-label="${d} décembre, objectif ${goal(d)}${st==='ok'?', atteint':st==='ko'?', pas atteint':st==='vide'?', personne':''}"><span class="n">${d}</span><span class="obj">${d<=10?'obj.':'Σ'} ${goal(d)}</span><span class="dots">${dots}</span></button>`;
   }
   $('cal').innerHTML=h;
 }
 // ok = les 3 ont atteint l'objectif ; ko = jour passé ou aujourd'hui non atteint ; '' = à venir
 // jours 1 à 10 : chacun doit atteindre d ; à partir du 11 : la somme de tous doit atteindre d
 const sum=d=>PL.reduce((a,p)=>a+get(p,d),0);
-const reached=d=>d<=10?PL.every(p=>get(p,d)>=d):sum(d)>=d;
+// 1–10 : chacun ≥ d · 11–20 : somme ≥ 2×d · 21–31 : somme ≥ d
+const goal=d=>d<=10?d:d<=20?2*d:d;
+const reached=d=>d<=10?PL.every(p=>get(p,d)>=d):sum(d)>=goal(d);
 function status(d){
   // une case ne se colore qu'une fois le jour terminé
   const passed=todayD?d<todayD:(now>=new Date(2027,0,1));
@@ -249,7 +251,7 @@ async function toggleClaim(k){
 }
 function renderPanel(){
   const st=status(sel),me=moi();
-  $('panel').innerHTML=`<h2>${sel} décembre</h2>${me===null?'<div class="who1">Qui es-tu ? <select id="moi3" aria-label="Qui es-tu ?"></select><span>Choisis ton nom pour ajouter tes points.</span></div>':''}<p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${sel} à nous ${PL.length} (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row${p===me?' mine':''}" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span><span class="${wkg(p)>=5000?'goldt':''}">${esc(names[p])}</span><span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button>`:''}<span class="v">${get(p,sel)}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button>`:''}</div>`).join('');
+  $('panel').innerHTML=`<h2>${sel} décembre</h2>${me===null?'<div class="who1">Qui es-tu ? <select id="moi3" aria-label="Qui es-tu ?"></select><span>Choisis ton nom pour ajouter tes points.</span></div>':''}<p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${goal(sel)} à nous ${PL.length} (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row${p===me?' mine':''}" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span><span class="${wkg(p)>=5000?'goldt':''}">${esc(names[p])}</span><span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button>`:''}<span class="v">${get(p,sel)}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button>`:''}</div>`).join('');
 }
 const GOAL='#00a05a';
 function drawChart(){
@@ -258,7 +260,7 @@ function drawChart(){
   const L=34,R=10,T=10,B=26,w=W-L-R,h=H-T-B;
   let last=todayD;for(let d=1;d<=31;d++)if(PL.some(p=>get(p,d)))last=Math.max(last,d);
   const sums=[];for(let d=1;d<=31;d++)sums.push(sum(d));
-  const maxY=Math.max(31,...sums.slice(0,last));
+  const maxY=Math.max(40,...sums.slice(0,last));
   const x=d=>L+(d-1)/30*w, y=v=>T+h-v/maxY*h;
   const step=maxY>60?20:maxY>30?10:5;
   let g='';
@@ -266,7 +268,8 @@ function drawChart(){
   const ticks=W<520?[1,10,20,31]:[1,5,10,15,20,25,31];
   for(const d of ticks)g+=`<text x="${x(d)}" y="${H-6}" text-anchor="middle" font-size="12" fill="${ink}" fill-opacity=".6">${d}</text>`;
   g+=`<line x1="${x(10.5)}" x2="${x(10.5)}" y1="${T}" y2="${T+h}" stroke="${ink}" stroke-opacity=".3" stroke-dasharray="2 4"/>`;
-  g+=`<line x1="${x(1)}" y1="${y(1)}" x2="${x(31)}" y2="${y(31)}" stroke="${GOAL}" stroke-width="3" stroke-dasharray="7 5"/>`;
+  g+=`<path d="M${x(1)},${y(1)}L${x(10)},${y(10)}M${x(11)},${y(22)}L${x(20)},${y(40)}M${x(21)},${y(21)}L${x(31)},${y(31)}" fill="none" stroke="${GOAL}" stroke-width="3" stroke-dasharray="7 5"/>`;
+  g+=`<line x1="${x(20.5)}" x2="${x(20.5)}" y1="${T}" y2="${T+h}" stroke="${ink}" stroke-opacity=".3" stroke-dasharray="2 4"/>`;
   const path=vals=>vals.slice(0,last).map((v,i)=>`${i?'L':'M'}${x(i+1).toFixed(1)},${y(v).toFixed(1)}`).join('');
   if(last){
     g+=`<path d="${path(sums)}" fill="none" stroke="${ink}" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>`;
@@ -277,7 +280,7 @@ function drawChart(){
 }
 const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
 function renderLeg(){
-  $('leg').innerHTML=PL.map(p=>`<span><i style="--c:${COLS[p]}"></i>${esc(names[p])}</span>`).join('')+`<span><i class="dash" style="--c:var(--ink);border-top-style:dotted"></i>Somme des ${PL.length}</span><span><i class="dash" style="--c:${GOAL}"></i>Objectif (chacun jusqu'au 10, somme ensuite)</span>`;
+  $('leg').innerHTML=PL.map(p=>`<span><i style="--c:${COLS[p]}"></i>${esc(names[p])}</span>`).join('')+`<span><i class="dash" style="--c:var(--ink);border-top-style:dotted"></i>Somme des ${PL.length}</span><span><i class="dash" style="--c:${GOAL}"></i>Objectif (chacun jusqu'au 10, somme ×2 du 11 au 20, somme ensuite)</span>`;
 }
 function render(){renderPodium();renderCal();renderPanel();renderSucces();renderLeg();drawChart();renderMoi()}
 
