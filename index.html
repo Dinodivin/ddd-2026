@@ -18,7 +18,7 @@
    PICTURE: la grille 1–31 décembre, trois pastilles par case
    COLOUR and TYPE: blanc/nuit, rouge #e6261f, bleu #0a5cff, ambre #ffb400 ; Figtree
    LAYOUT: classement en haut, calendrier, panneau du jour choisi */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f6);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#252b36);--card:light-dark(#f5f7fb,#161b24);--c0:#e6261f;--c1:#0a5cff;--c2:#ffb400;--c3:#9b51e0;--c4:#00b8a9;--c5:#ff4fa3}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f6);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#252b36);--card:light-dark(#f5f7fb,#161b24);--c0:#e6261f;--c1:#0a5cff;--c2:#ffb400;--c3:#9b51e0;--c4:#00b8a9;--c5:#ff4fa3;--c6:#a0623a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -106,7 +106,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 <div class="wrap">
   <h1>DDD 2026</h1>
   <p class="note" id="status">Connexion…</p>
-  <div class="all"><span class="allv" id="all">0</span><span>au total pour nous 6</span></div>
+  <div class="all"><span class="allv" id="all">0</span><span>au total pour nous <span id="nbj">7</span></span></div>
   <div class="podium" id="podium"></div>
   <div class="cal" id="cal"></div>
   <div class="panel" id="panel"></div>
@@ -132,10 +132,10 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 </div>
 <script>
 {
-const COLS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
+const COLS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
 const DOW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
 const OFFSET=1; // 1er décembre 2026 = mardi
-const DEF_NAMES=['Ariitai','Youen','Augustin','Corentin','Zakaria','Enzo'];
+const DEF_NAMES=['Ariitai','Youen','Augustin','Corentin','Zakaria','Enzo','Ange'];
 let names=[...DEF_NAMES];
 const PL=names.map((_,i)=>i);
 let counts={}; // "p-d" -> n
@@ -151,8 +151,8 @@ const LK='ddd-2026-local';
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK));if(o){counts=o.counts||{};const n=Array.isArray(o.names)?o.names:[];names=DEF_NAMES.map((d,i)=>String(n[i]||d).slice(0,20))}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({counts,names}))}catch(e){}}
 
-const TITRES=['Destructeur de mondes','Mage noir','Démon de minuit','Dora Sexeploratrice','Moderate','Faplooser'];
-const rankTxt=i=>(i+1)+(i===0?'er':'e')+' · '+(TITRES[i]||'');
+const TITRES=['Destructeur de mondes','Catastrophe du multivers','Mage noir','Démon de minuit','Dora Sexeploratrice','Moderate','Faplooser'];
+const rankTxt=i=>(i+1)+(i===0?'er':'e')+(TITRES[i]?' · '+TITRES[i]:'');
 function renderPodium(){
   const t=PL.map(total);
   const order=[...t].sort((a,b)=>b-a);
@@ -170,7 +170,7 @@ function renderCal(){
   $('cal').innerHTML=h;
 }
 // ok = les 3 ont atteint l'objectif ; ko = jour passé ou aujourd'hui non atteint ; '' = à venir
-// jours 1 à 10 : chacun doit atteindre d ; à partir du 11 : la somme des 6 doit atteindre d
+// jours 1 à 10 : chacun doit atteindre d ; à partir du 11 : la somme de tous doit atteindre d
 const sum=d=>PL.reduce((a,p)=>a+get(p,d),0);
 const reached=d=>d<=10?PL.every(p=>get(p,d)>=d):sum(d)>=d;
 function status(d){
@@ -249,7 +249,7 @@ async function toggleClaim(k){
 }
 function renderPanel(){
   const st=status(sel),me=moi();
-  $('panel').innerHTML=`<h2>${sel} décembre</h2>${me===null?'<div class="who1">Qui es-tu ? <select id="moi3" aria-label="Qui es-tu ?"></select><span>Choisis ton nom pour ajouter tes points.</span></div>':''}<p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${sel} à nous 6 (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row${p===me?' mine':''}" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span><span class="${wkg(p)>=5000?'goldt':''}">${esc(names[p])}</span><span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button>`:''}<span class="v">${get(p,sel)}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button>`:''}</div>`).join('');
+  $('panel').innerHTML=`<h2>${sel} décembre</h2>${me===null?'<div class="who1">Qui es-tu ? <select id="moi3" aria-label="Qui es-tu ?"></select><span>Choisis ton nom pour ajouter tes points.</span></div>':''}<p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${sel} à nous ${PL.length} (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row${p===me?' mine':''}" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span><span class="${wkg(p)>=5000?'goldt':''}">${esc(names[p])}</span><span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button>`:''}<span class="v">${get(p,sel)}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button>`:''}</div>`).join('');
 }
 const GOAL='#00a05a';
 function drawChart(){
@@ -270,14 +270,14 @@ function drawChart(){
   const path=vals=>vals.slice(0,last).map((v,i)=>`${i?'L':'M'}${x(i+1).toFixed(1)},${y(v).toFixed(1)}`).join('');
   if(last){
     g+=`<path d="${path(sums)}" fill="none" stroke="${ink}" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>`;
-    PL.forEach(p=>{const v=[];for(let d=1;d<=31;d++)v.push(get(p,d));const c=['#e6261f','#0a5cff','#ffb400','#9b51e0','#00b8a9','#ff4fa3'][p];
+    PL.forEach(p=>{const v=[];for(let d=1;d<=31;d++)v.push(get(p,d));const c=['#e6261f','#0a5cff','#ffb400','#9b51e0','#00b8a9','#ff4fa3','#a0623a'][p];
       g+=`<path d="${path(v)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`+v.slice(0,last).map((n,i)=>`<circle cx="${x(i+1)}" cy="${y(n)}" r="3" fill="${c}"/>`).join('')});
   }
   s.innerHTML=g;
 }
 const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
 function renderLeg(){
-  $('leg').innerHTML=PL.map(p=>`<span><i style="--c:${COLS[p]}"></i>${esc(names[p])}</span>`).join('')+`<span><i class="dash" style="--c:var(--ink);border-top-style:dotted"></i>Somme des 6</span><span><i class="dash" style="--c:${GOAL}"></i>Objectif (chacun jusqu'au 10, somme ensuite)</span>`;
+  $('leg').innerHTML=PL.map(p=>`<span><i style="--c:${COLS[p]}"></i>${esc(names[p])}</span>`).join('')+`<span><i class="dash" style="--c:var(--ink);border-top-style:dotted"></i>Somme des ${PL.length}</span><span><i class="dash" style="--c:${GOAL}"></i>Objectif (chacun jusqu'au 10, somme ensuite)</span>`;
 }
 function render(){renderPodium();renderCal();renderPanel();renderSucces();renderLeg();drawChart();renderMoi()}
 
