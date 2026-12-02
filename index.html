@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DDD 2026</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DDD">
+<meta name="theme-color" content="#0e1116">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -59,6 +65,10 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 .leg span{display:flex;align-items:center;gap:6px}
 .leg i{display:inline-block;width:18px;height:0;border-top:3px solid var(--c)}
 .leg i.dash{border-top-style:dashed}
+#rappel .rr{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#rappel select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#rappel button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+#rst{font-size:14px;color:var(--mut);margin:10px 0 0}
 @media(max-width:600px){.podium{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.p{padding:10px}.day{min-height:58px;padding:4px}.day .n{font-size:13px}.dot{font-size:11px;padding:2px 3px}.cal{gap:4px}}
 </style>
 </head>
@@ -74,6 +84,12 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
     <h2>Évolution</h2>
     <div class="leg" id="leg"></div>
     <div class="fig"><svg id="chart" role="img" aria-label="Évolution des points par jour avec l'objectif"></svg></div>
+  </div>
+  <div class="panel" id="rappel">
+    <h2>Rappel de 20 h</h2>
+    <p class="goal">Choisis ton nom, puis active le rappel sur ce téléphone.</p>
+    <div class="rr"><select id="moi" aria-label="Qui es-tu ?"></select><button type="button" id="ractive">Activer le rappel</button></div>
+    <p id="rst"></p>
   </div>
 </div>
 <script>
@@ -157,7 +173,7 @@ const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
 function renderLeg(){
   $('leg').innerHTML=PL.map(p=>`<span><i style="--c:${COLS[p]}"></i>${esc(names[p])}</span>`).join('')+`<span><i class="dash" style="--c:var(--ink);border-top-style:dotted"></i>Somme des 6</span><span><i class="dash" style="--c:${GOAL}"></i>Objectif (chacun jusqu'au 10, somme ensuite)</span>`;
 }
-function render(){renderPodium();renderCal();renderPanel();renderLeg();drawChart()}
+function render(){renderPodium();renderCal();renderPanel();renderLeg();drawChart();if(document.activeElement!==$('moi'))renderMoi()}
 
 // ====== CONFIG FIREBASE : colle ici l'objet firebaseConfig de ton projet ======
 const firebaseConfig = {
@@ -169,6 +185,42 @@ const firebaseConfig = {
   appId: "1:705682166780:web:4e3672a1aa3170aeba9879"
 };
 // ===========================================================================
+// ====== CLÉ VAPID (Firebase → Paramètres du projet → Cloud Messaging → Certificats push Web) ======
+const VAPID='BMpeugbXtMfhNlcMriVS2QtiN8MbNcXreuzpjLOpJqwDuRqGw8FV8EVuclbK_650ivTL3Tvzul5ZkqG2oGthlfw';
+// ===========================================================================
+const V='10.12.2';
+let appInst=null;
+const RK='ddd-moi',DK='ddd-appareil';
+function renderMoi(){
+  let cur=null;try{cur=localStorage.getItem(RK)}catch(e){}
+  $('moi').innerHTML='<option value="">Qui es-tu ?</option>'+PL.map(p=>`<option value="${p}"${String(p)===cur?' selected':''}>${esc(names[p])}</option>`).join('');
+}
+async function activerRappel(){
+  const st=$('rst'),v=$('moi').value;
+  if(v===''){st.textContent='Choisis d’abord ton nom.';return}
+  const p=+v;try{localStorage.setItem(RK,String(p))}catch(e){}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const installed=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  if(ios&&!installed){st.textContent='Sur iPhone : ouvre le site dans Safari, appuie sur Partager → « Sur l’écran d’accueil », puis ouvre DDD depuis la nouvelle icône et réessaie.';return}
+  if(!('serviceWorker' in navigator)||!('Notification' in window)){st.textContent='Ce navigateur ne gère pas les notifications. Ouvre le site dans Chrome ou Safari (pas depuis Instagram).';return}
+  if(!db||!appInst){st.textContent='Connexion pas encore prête, réessaie dans quelques secondes.';return}
+  if(VAPID==='COLLE_ICI'){st.textContent='Rappels pas encore configurés.';return}
+  st.textContent='Activation…';
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){st.textContent='Notifications refusées. Autorise-les dans les réglages du navigateur pour ce site, puis réessaie.';return}
+    const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
+    const m=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-messaging.js`);
+    if(!(await m.isSupported())){st.textContent='Notifications non prises en charge ici.';return}
+    const token=await m.getToken(m.getMessaging(appInst),{vapidKey:VAPID,serviceWorkerRegistration:reg});
+    if(!token){st.textContent='Impossible d’obtenir l’autorisation, réessaie.';return}
+    let id=null;try{id=localStorage.getItem(DK)}catch(e){}
+    if(!id){id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem(DK,id)}catch(e){}}
+    await fs.setDoc(fs.doc(db,'tokens',id),{p,token,t:Date.now()});
+    st.textContent='Rappel activé pour '+names[p]+' ✓ Tu seras prévenu à 20 h si ta journée n’est pas validée.';
+  }catch(e){st.textContent='Erreur : '+(e&&e.message?e.message:e)}
+}
+$('ractive').addEventListener('click',activerRappel);
 let fs=null;
 async function addPoint(p,d,k){
   const key=p+'-'+d;
@@ -192,10 +244,9 @@ loadLocal();render();
   if(firebaseConfig.projectId==='COLLE_ICI'){$('status').textContent='Mode local : colle ta config Firebase dans le fichier pour partager les scores.';return}
   const timer=setTimeout(()=>{$('status').textContent='Scores partagés injoignables pour l’instant…'},10000);
   try{
-    const V='10.12.2';
     const app=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
     fs=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-    db=fs.getFirestore(app.initializeApp(firebaseConfig));
+    appInst=app.initializeApp(firebaseConfig);db=fs.getFirestore(appInst);
   }catch(e){clearTimeout(timer);$('status').textContent='Impossible de charger Firebase — mode local.';db=null;return}
   counts={};render();
   fs.onSnapshot(fs.collection(db,'jours'),s=>{
