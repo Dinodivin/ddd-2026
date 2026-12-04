@@ -95,6 +95,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 .day .n{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .demo{font-size:13px;line-height:1;font-weight:400}
 @media(max-width:600px){.demo{font-size:11px}}
+.p input.fail,.failt{color:#ff4d4d;font-weight:800}
 .p .wk{font-size:13px;font-weight:700;margin-top:2px}
 #succes .sw2{font-size:12px;font-weight:700;color:#00a05a;white-space:nowrap}#succes .sw2.neg{color:#e6261f}
 .p .bdg{font-size:12px;color:var(--mut);margin-top:2px}
@@ -160,7 +161,7 @@ function renderPodium(){
   const t=PL.map(total);
   const order=[...t].sort((a,b)=>b-a);
   $('all').textContent=t.reduce((a,b)=>a+b,0);
-  $('podium').innerHTML=PL.map(p=>`<div class="p" style="--c:${COLS[p]}"><input class="${wkg(p)>=5000?'gold':''}" data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="totrow"><div class="tot">${t[p]}</div><div class="wkb">🍆 ${fmtW(wkg(p))}<small>wikikamagoon</small></div></div><div class="rk">${t[p]===0&&order[0]===0?'—':rankTxt(order.indexOf(t[p]))}</div></div>`).join('');
+  $('podium').innerHTML=PL.map(p=>`<div class="p" style="--c:${COLS[p]}"><input class="${ECHEC.includes(p)?'fail':wkg(p)>=5000?'gold':''}" data-p="${p}" value="${esc(names[p])}" aria-label="Nom du joueur ${p+1}" maxlength="20" ${canWrite?'':'disabled'}><div class="totrow"><div class="tot">${t[p]}</div><div class="wkb">🍆 ${fmtW(wkg(p))}<small>wikikamagoon</small></div></div><div class="rk">${t[p]===0&&order[0]===0?'—':rankTxt(order.indexOf(t[p]))}</div></div>`).join('');
 }
 // succès liés à un jour précis
 const DAY_SUCCES=[{k:'premier',days:[1]},{k:'sansfaute',days:[10]},{k:'assidu',days:[5,6,7,8,9,10]},{k:'trois',days:[3]},{k:'cinquante',days:[10]},{k:'cent',days:[14]},{k:'deuxcents',days:[20]},{k:'hanoucca',days:[4,5,6,7,8,9,10,11,12]},{k:'noel',days:[25]},{k:'artifice',days:[31]}];
@@ -180,7 +181,9 @@ function renderCal(){
 const sum=d=>PL.reduce((a,p)=>a+get(p,d),0);
 // 1–10 : chacun ≥ d · 11–20 : somme ≥ 2×d · 21–31 : somme ≥ d
 const goal=d=>d<=10?d:d<=20?2*d:d;
-const reached=d=>d<=10?PL.every(p=>get(p,d)>=d):sum(d)>=goal(d);
+// Joueurs qui ont raté un objectif individuel : leurs points comptent toujours, mais ils ne bloquent plus les cases du 1 au 10
+const ECHEC=[7]; // Téo
+const reached=d=>d<=10?PL.filter(p=>!ECHEC.includes(p)).every(p=>get(p,d)>=d):sum(d)>=goal(d);
 function status(d){
   // une case ne se colore qu'une fois le jour terminé
   const passed=todayD?d<todayD:(now>=new Date(2027,0,1));
@@ -257,7 +260,7 @@ async function toggleClaim(k){
 }
 function renderPanel(){
   const st=status(sel),me=moi();
-  $('panel').innerHTML=`<h2>${sel} décembre</h2>${me===null?'<div class="who1">Qui es-tu ? <select id="moi3" aria-label="Qui es-tu ?"></select><span>Choisis ton nom pour ajouter tes points.</span></div>':''}<p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${goal(sel)} à nous ${PL.length} (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row${p===me?' mine':''}" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span><span class="${wkg(p)>=5000?'goldt':''}">${esc(names[p])}</span><span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button>`:''}<span class="v">${get(p,sel)}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button>`:''}</div>`).join('');
+  $('panel').innerHTML=`<h2>${sel} décembre</h2>${me===null?'<div class="who1">Qui es-tu ? <select id="moi3" aria-label="Qui es-tu ?"></select><span>Choisis ton nom pour ajouter tes points.</span></div>':''}<p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${goal(sel)} à nous ${PL.length} (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row${p===me?' mine':''}" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span><span class="${ECHEC.includes(p)?'failt':wkg(p)>=5000?'goldt':''}">${esc(names[p])}</span><span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button>`:''}<span class="v">${get(p,sel)}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button>`:''}</div>`).join('');
 }
 const GOAL='#00a05a';
 function drawChart(){
