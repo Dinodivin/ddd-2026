@@ -41,7 +41,7 @@ jobs:
               const v = doc.data(); if (v.p >= 0 && v.p < NB) n[v.p] = v.n || 0;
             });
             const sum = n.reduce((a, b) => a + b, 0);
-            const goal = d <= 10 ? d : d <= 20 ? 2 * d : d;
+            const goal = d;
             const txt = {};
             const matin = process.env.MATIN === '1';
             if (matin) {
@@ -78,3 +78,4 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           JS
           node rappel.js
+
