@@ -18,7 +18,7 @@
    PICTURE: la grille 1–31 décembre, trois pastilles par case
    COLOUR and TYPE: blanc/nuit, rouge #e6261f, bleu #0a5cff, ambre #ffb400 ; Figtree
    LAYOUT: classement en haut, calendrier, panneau du jour choisi */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f6);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#252b36);--card:light-dark(#f5f7fb,#161b24);--c0:#e6261f;--c1:#0a5cff;--c2:#ffb400;--c3:#9b51e0;--c4:#00b8a9;--c5:#ff4fa3;--c6:#a0623a;--c7:#8fb82a}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f6);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#252b36);--card:light-dark(#f5f7fb,#161b24);--c0:#e6261f;--c1:#0a5cff;--c2:#ffb400;--c3:#9b51e0;--c4:#00b8a9;--c5:#ff4fa3;--c6:#a0623a;--c7:#8fb82a;--c8:#64748b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -97,6 +97,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 @media(max-width:600px){.demo{font-size:11px}}
 .p input.fail,.failt{color:#ff4d4d;font-weight:800;text-decoration:underline;text-decoration-color:#ff4d4d;text-decoration-thickness:2px;text-underline-offset:3px}
 .p input.fail.gold,.failt.goldt{color:#d9a400;text-shadow:0 0 10px rgba(255,200,40,.45)}
+.chk.late{color:var(--mut);font-weight:600}
 .p .wk{font-size:13px;font-weight:700;margin-top:2px}
 #succes .sw2{font-size:12px;font-weight:700;color:#00a05a;white-space:nowrap}#succes .sw2.neg{color:#e6261f}
 .p .bdg{font-size:12px;color:var(--mut);margin-top:2px}
@@ -111,7 +112,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 <div class="wrap">
   <h1>DDD 2026</h1>
   <p class="note" id="status">Connexion…</p>
-  <div class="all"><span class="allv" id="all">0</span><span>au total pour nous <span id="nbj">8</span></span></div>
+  <div class="all"><span class="allv" id="all">0</span><span>au total pour nous <span id="nbj">9</span></span></div>
   <div class="podium" id="podium"></div>
   <div class="cal" id="cal"></div>
   <div class="panel" id="panel"></div>
@@ -137,10 +138,10 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:8
 </div>
 <script>
 {
-const COLS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)'];
+const COLS=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)','var(--c8)'];
 const DOW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
 const OFFSET=1; // 1er décembre 2026 = mardi
-const DEF_NAMES=['Ariitai','Youen','Augustin','Corentin','Zakaria','Enzo','Ange','Téo'];
+const DEF_NAMES=['Ariitai','Youen','Augustin','Corentin','Zakaria','Enzo','Ange','Téo','Clarence'];
 let names=[...DEF_NAMES];
 const PL=names.map((_,i)=>i);
 let counts={}; // "p-d" -> n
@@ -150,13 +151,17 @@ const todayD=(now.getFullYear()===2026&&now.getMonth()===11)?now.getDate():0;
 let sel=todayD||1;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Joueurs arrivés en cours de route : leurs points comptent toujours au général,
+// mais ils ne comptent pour les objectifs du jour qu'à partir de ce jour
+const DEBUT={8:11}; // Clarence à partir du 11
+const actif=(p,d)=>d>=(DEBUT[p]||1);
 const get=(p,d)=>counts[p+'-'+d]||0;
 const total=p=>{let t=0;for(let d=1;d<=31;d++)t+=get(p,d);return t};
 const LK='ddd-2026-local';
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK));if(o){counts=o.counts||{};const n=Array.isArray(o.names)?o.names:[];names=DEF_NAMES.map((d,i)=>String(n[i]||d).slice(0,20))}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({counts,names}))}catch(e){}}
 
-const TITRES=['Destructeur de mondes','Catastrophe du multivers','Apôtre de Kirk','Mage noir','Démon de minuit','Dora Sexeploratrice','Moderate','Faplooser'];
+const TITRES=['Destructeur de mondes','Catastrophe du multivers','Apôtre de Kirk','Mage noir','Démon de minuit','Dora Sexeploratrice','Jeune puceau','Moderate','Faplooser'];
 const rankTxt=i=>(i+1)+(i===0?'er':'e')+(TITRES[i]?' · '+TITRES[i]:'');
 function renderPodium(){
   const t=PL.map(total);
@@ -184,7 +189,7 @@ const sum=d=>PL.reduce((a,p)=>a+get(p,d),0);
 const goal=d=>d;
 // Joueurs qui ont raté un objectif individuel : leurs points comptent toujours, mais ils ne bloquent plus les cases du 1 au 10
 const ECHEC=[6,7]; // Ange, Téo
-const reached=d=>d<=10?PL.filter(p=>!ECHEC.includes(p)).every(p=>get(p,d)>=d):sum(d)>=goal(d);
+const reached=d=>d<=10?PL.filter(p=>!ECHEC.includes(p)&&actif(p,d)).every(p=>get(p,d)>=d):sum(d)>=goal(d);
 function status(d){
   // une case ne se colore qu'une fois le jour terminé
   const passed=todayD?d<todayD:(now>=new Date(2027,0,1));
@@ -202,7 +207,7 @@ const SUCCES=[
   {k:'cinquante',w:150,e:'🥉',n:'Demi-centurion',c:'Atteindre 50 au total',f:p=>total(p)>=50},
   {k:'cent',w:500,e:'💯',n:'Centurion',c:'Atteindre 100 au total',f:p=>total(p)>=100},
   {k:'deuxcents',w:1000,e:'👑',n:'Empereur',c:'Atteindre 200 au total',f:p=>total(p)>=200},
-  {k:'fantome',w:-5000,e:'👻',n:'Fantôme',c:"3 jours terminés d'affilée sans aucun point (le succès de la honte)",f:p=>{const last=todayD?todayD-1:(now>=new Date(2027,0,1)?31:0);let r=0;for(let d=1;d<=last;d++){if(!get(p,d)){if(++r>=3)return true}else r=0}return false}},
+  {k:'fantome',w:-5000,e:'👻',n:'Fantôme',c:"3 jours terminés d'affilée sans aucun point (le succès de la honte)",f:p=>{const last=todayD?todayD-1:(now>=new Date(2027,0,1)?31:0);let r=0;for(let d=(DEBUT[p]||1);d<=last;d++){if(!get(p,d)){if(++r>=3)return true}else r=0}return false}},
   {k:'trois',w:50,e:'3️⃣',n:'Jamais deux sans trois',c:"Atteindre l'objectif du 3 décembre",f:p=>get(p,3)>=3},
   {k:'hanoucca',w:75,e:'🕎',n:'Goy pro max',c:'Au moins 1 pendant Hanoucca (4 au 12 décembre)',f:p=>{for(let d=4;d<=12;d++)if(get(p,d))return true;return false}},
   {k:'noel',w:200,e:'🎄',n:'Louée soit la verge',c:'Au moins 1 le jour de Noël',f:p=>get(p,25)>=1},
@@ -261,7 +266,7 @@ async function toggleClaim(k){
 }
 function renderPanel(){
   const st=status(sel),me=moi();
-  $('panel').innerHTML=`<h2>${sel} décembre</h2>${me===null?'<div class="who1">Qui es-tu ? <select id="moi3" aria-label="Qui es-tu ?"></select><span>Choisis ton nom pour ajouter tes points.</span></div>':''}<p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${goal(sel)} à nous ${PL.length} (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row${p===me?' mine':''}" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span><span class="${[ECHEC.includes(p)?'failt':'',wkg(p)>=5000?'goldt':''].join(' ')}">${esc(names[p])}</span><span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span></span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button>`:''}<span class="v">${get(p,sel)}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button>`:''}</div>`).join('');
+  $('panel').innerHTML=`<h2>${sel} décembre</h2>${me===null?'<div class="who1">Qui es-tu ? <select id="moi3" aria-label="Qui es-tu ?"></select><span>Choisis ton nom pour ajouter tes points.</span></div>':''}<p class="goal">${sel<=10?`Objectif : ${sel} chacun`:`Objectif : ${goal(sel)} à nous ${PL.length} (actuellement : ${sum(sel)})`}${st==='ok'?' — atteint ✓':''}</p>`+PL.map(p=>`<div class="row${p===me?' mine':''}" style="--c:${COLS[p]}"><span class="nm"><span class="sw"></span><span class="${[ECHEC.includes(p)?'failt':'',wkg(p)>=5000?'goldt':''].join(' ')}">${esc(names[p])}</span>${actif(p,sel)?`<span class="chk${get(p,sel)>=sel?'':' no'}">${get(p,sel)>=sel?'✓':get(p,sel)+'/'+sel}</span>`:`<span class="chk late">hors objectif</span>`}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" class="m" data-p="${p}" data-k="-1" aria-label="Retirer un point" ${!canWrite||!get(p,sel)?'disabled':''}>−</button>`:''}<span class="v">${get(p,sel)}</span>${me!==null&&p!==me?'<span class="ph"></span>':''}${p===me?`<button type="button" data-p="${p}" data-k="1" aria-label="Ajouter un point" ${canWrite?'':'disabled'}>+</button>`:''}</div>`).join('');
 }
 const GOAL='#00a05a';
 function drawChart(){
@@ -282,7 +287,7 @@ function drawChart(){
   const path=vals=>vals.slice(0,last).map((v,i)=>`${i?'L':'M'}${x(i+1).toFixed(1)},${y(v).toFixed(1)}`).join('');
   if(last){
     g+=`<path d="${path(sums)}" fill="none" stroke="${ink}" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>`;
-    PL.forEach(p=>{const v=[];for(let d=1;d<=31;d++)v.push(get(p,d));const c=['#e6261f','#0a5cff','#ffb400','#9b51e0','#00b8a9','#ff4fa3','#a0623a','#8fb82a'][p];
+    PL.forEach(p=>{const v=[];for(let d=1;d<=31;d++)v.push(get(p,d));const c=['#e6261f','#0a5cff','#ffb400','#9b51e0','#00b8a9','#ff4fa3','#a0623a','#8fb82a','#64748b'][p];
       g+=`<path d="${path(v)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`+v.slice(0,last).map((n,i)=>`<circle cx="${x(i+1)}" cy="${y(n)}" r="3" fill="${c}"/>`).join('')});
   }
   s.innerHTML=g;
